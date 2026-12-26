@@ -50,7 +50,7 @@ Finding an available, compatible EV charger while managing stations, pricing, an
 # 🎥 Demo Video
 
 ## ▶ Watch Airexon Demo
-
+https://github.com/user-attachments/assets/84d47c6f-5382-451e-82cc-66a9215e3360
 
 
 
