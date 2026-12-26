@@ -47,6 +47,14 @@ Finding an available, compatible EV charger while managing stations, pricing, an
 
 ---
 
+# 🎥 Demo Video
+
+## ▶ Watch Airexon Demo
+
+
+
+
+---
 ## Tech Stack
 
 | Layer | Technology |
