@@ -1,0 +1,172 @@
+@page
+@model SmartChargingApp.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Sign In";
+    ViewData["HideShell"] = true;
+}
+<div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+  <section class="lg:col-span-7 relative min-h-[340px] lg:min-h-screen flex flex-col justify-between p-gutter-lg lg:p-section overflow-hidden relay-hero-bg border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant">
+    <div class="absolute inset-0 relay-grid-pattern pointer-events-none opacity-80"></div>
+
+    <header class="relative z-10 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-2.5">
+        <span class="relay-brand-badge inline-flex items-center justify-center w-10 h-10 rounded-md bg-gradient-to-br from-light-primary-container to-light-primary dark:from-dark-primary-container dark:to-indigo-500 text-white">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1;">bolt</span>
+        </span>
+        <span class="font-headline text-title-lg tracking-tight">Relay</span>
+        <span class="font-mono text-label-sm px-2 py-0.5 rounded bg-light-surface-container-lowest/85 dark:bg-dark-surface-container/85 border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary">EV</span>
+      </div>
+      <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-lowest/90 dark:bg-dark-surface-container/90 border border-light-outline-variant dark:border-dark-outline-variant">
+        <span class="w-2 h-2 rounded-full bg-emerald dark:bg-emerald-dark"></span>
+        <span class="font-label text-label-sm">Live Network</span>
+      </span>
+    </header>
+
+    <div class="relative z-10 flex flex-col gap-gutter-lg max-w-xl my-auto py-gutter-xl">
+      <div class="flex flex-col gap-3">
+        <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-light-primary/10 dark:bg-dark-primary/15 text-light-primary dark:text-dark-primary font-label text-label-sm uppercase">
+          <span class="material-symbols-outlined text-[15px]">electric_bolt</span>
+          Smart Charging Station Finder
+        </span>
+        <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-balance">Precision charging across Greater Cairo.</h1>
+        <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose">
+          Discover live bay availability, compare transparent kWh tariffs, reserve compatible connectors, and monitor charging sessions from one unified workspace.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-light-surface-container-lowest/90 dark:bg-dark-surface-container/90 border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="material-symbols-outlined text-[17px] text-light-primary dark:text-dark-primary">ev_station</span>
+          <span class="font-mono text-mono-md">CCS2 · 50 kW DC</span>
+        </span>
+        <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-light-surface-container-lowest/90 dark:bg-dark-surface-container/90 border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="material-symbols-outlined text-[17px] text-emerald dark:text-emerald-dark">power</span>
+          <span class="font-mono text-mono-md">Type 2 · 22 kW AC</span>
+        </span>
+        <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-light-surface-container-lowest/90 dark:bg-dark-surface-container/90 border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="material-symbols-outlined text-[17px] text-amber dark:text-amber-dark">calendar_month</span>
+          <span class="font-label text-label-lg">Instant Booking</span>
+        </span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 pt-2">
+        <div class="p-3.5 rounded-lg bg-light-surface-container-lowest/80 dark:bg-dark-surface-container/75 border border-light-outline-variant/80 dark:border-dark-outline-variant backdrop-blur-sm">
+          <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary">directions_car</span>
+          <strong class="block font-headline text-title-md mt-1">Drivers</strong>
+          <span class="block text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">Find, reserve &amp; pay</span>
+        </div>
+        <div class="p-3.5 rounded-lg bg-light-surface-container-lowest/80 dark:bg-dark-surface-container/75 border border-light-outline-variant/80 dark:border-dark-outline-variant backdrop-blur-sm">
+          <span class="material-symbols-outlined text-[20px] text-emerald dark:text-emerald-dark">storefront</span>
+          <strong class="block font-headline text-title-md mt-1">Managers</strong>
+          <span class="block text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">Ports, tariffs &amp; reports</span>
+        </div>
+        <div class="p-3.5 rounded-lg bg-light-surface-container-lowest/80 dark:bg-dark-surface-container/75 border border-light-outline-variant/80 dark:border-dark-outline-variant backdrop-blur-sm">
+          <span class="material-symbols-outlined text-[20px] text-amber dark:text-amber-dark">admin_panel_settings</span>
+          <strong class="block font-headline text-title-md mt-1">Admins</strong>
+          <span class="block text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">Approvals &amp; oversight</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative z-10"></div>
+  </section>
+
+  <div class="lg:col-span-5 flex flex-col justify-between p-gutter-lg lg:p-section bg-light-surface dark:bg-dark-surface">
+    <div class="flex items-center justify-between">
+      <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Relay Workspace</span>
+      <button type="button" onclick="relayToggleTheme()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high">
+        <span id="themeIcon" class="material-symbols-outlined text-[18px]">light_mode</span>
+        <span id="themeText" class="font-label text-label-lg">Bright Mode</span>
+      </button>
+    </div>
+
+    <main id="main" class="w-full max-w-md mx-auto my-auto py-gutter-lg flex flex-col gap-gutter-lg">
+      <div class="grid grid-cols-2 p-1 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+        <a asp-page="/Account/Login" class="text-center py-2 px-3 rounded-sm font-label text-label-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface shadow-sm no-underline">Sign in</a>
+        <a asp-page="/Account/SignUp" class="text-center py-2 px-3 rounded-sm font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface no-underline">Create account</a>
+      </div>
+
+      <div>
+        <h2 class="font-headline text-headline-lg">Welcome back</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Sign in to access your charging dashboard.</p>
+      </div>
+
+      @if (!string.IsNullOrEmpty(Model.LoginError))
+      {
+        <div class="flex items-center gap-2.5 p-3.5 rounded-md bg-light-error-container text-light-on-error-container dark:bg-dark-error-container dark:text-dark-on-error-container border border-light-error/30 dark:border-dark-error/30 font-body text-body-md">
+          <span class="material-symbols-outlined text-[19px]">error</span>
+          <span>@Model.LoginError</span>
+        </div>
+      }
+
+      <form method="post" class="flex flex-col gap-gutter-md">
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-lg">Email address</span>
+          <input asp-for="Email" id="emailInput" type="email" required placeholder="driver@example.com" class="w-full px-3.5 py-2.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md" />
+          <span asp-validation-for="Email" class="text-xs text-light-error dark:text-dark-error"></span>
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-lg">Password</span>
+          <div class="relative flex items-center">
+            <input asp-for="Password" id="loginPassInput" type="password" required placeholder="Enter your password" class="w-full px-3.5 pr-10 py-2.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md" />
+            <button type="button" onclick="var i=document.getElementById('loginPassInput'); i.type=i.type==='password'?'text':'password';" aria-label="Toggle password visibility" class="absolute right-3 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+              <span class="material-symbols-outlined text-[18px]">visibility</span>
+            </button>
+          </div>
+          <span asp-validation-for="Password" class="text-xs text-light-error dark:text-dark-error"></span>
+        </label>
+
+        <button type="submit" class="w-full py-3 px-5 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-white font-label text-label-lg shadow-sm hover:opacity-95 flex items-center justify-center gap-2">
+          <span>Sign In to Relay</span>
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </button>
+      </form>
+
+      <div class="flex flex-col gap-2.5 pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Quick Demo Accounts (Click to Fill)</span>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="fillCreds('driver@example.com','Driver@123')" class="text-left p-2.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary">
+            <span class="flex items-center gap-1.5 font-label text-label-lg">
+              <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary">directions_car</span>
+              Driver (New)
+            </span>
+            <span class="block font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate mt-0.5">driver@example.com</span>
+          </button>
+          <button type="button" onclick="fillCreds('yasmin.osman13@example.com','Pass@1789')" class="text-left p-2.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary">
+            <span class="flex items-center gap-1.5 font-label text-label-lg">
+              <span class="material-symbols-outlined text-[16px] text-emerald dark:text-emerald-dark">history</span>
+              Driver (History)
+            </span>
+            <span class="block font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate mt-0.5">yasmin.osman13@example.com</span>
+          </button>
+          <button type="button" onclick="fillCreds('manager@example.com','Manager@123')" class="text-left p-2.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary">
+            <span class="flex items-center gap-1.5 font-label text-label-lg">
+              <span class="material-symbols-outlined text-[16px] text-amber dark:text-amber-dark">ev_station</span>
+              Station Manager
+            </span>
+            <span class="block font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate mt-0.5">manager@example.com</span>
+          </button>
+          <button type="button" onclick="fillCreds('admin@example.com','Admin@123')" class="text-left p-2.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary">
+            <span class="flex items-center gap-1.5 font-label text-label-lg">
+              <span class="material-symbols-outlined text-[16px] text-indigo-400">shield</span>
+              Admin
+            </span>
+            <span class="block font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate mt-0.5">admin@example.com</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <div></div>
+  </div>
+</div>
+
+@section Scripts {
+  <script>
+    function fillCreds(e, p) {
+      document.getElementById('emailInput').value = e;
+      document.getElementById('loginPassInput').value = p;
+    }
+  </script>
+}
