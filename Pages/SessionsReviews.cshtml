@@ -1,0 +1,132 @@
+@page
+@model SmartChargingApp.Pages.Driver.SessionsReviewsModel
+@using SmartChargingApp.Services
+@{
+    ViewData["Title"] = "Sessions & Reviews";
+    ViewData["Subtitle"] = "Review completed charging sessions, settle pending payments, and rate stations.";
+    var card = "relay-card p-gutter-lg rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex flex-col gap-gutter-md";
+    var inp = "px-3.5 py-2 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant";
+    var btn = "py-2 px-3.5 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-white font-label text-label-lg inline-flex items-center gap-1.5";
+    var muted = "text-light-on-surface-variant dark:text-dark-on-surface-variant";
+    var totalPaid = Model.Sessions.Where(s => s.PayStatus == "Paid").Sum(s => s.Cost ?? 0);
+    var totalKwh = Model.Sessions.Sum(s => s.Energy ?? 0);
+    var reviewedCount = Model.Sessions.Count(s => s.ReviewId.HasValue);
+}
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+  <div class="kpi-card p-gutter-md rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex items-center gap-3.5">
+    <span class="w-11 h-11 rounded-md bg-light-primary/10 dark:bg-dark-primary/15 text-light-primary dark:text-dark-primary flex items-center justify-center">
+      <span class="material-symbols-outlined text-[22px]">ev_station</span>
+    </span>
+    <div>
+      <span class="block font-label text-label-sm uppercase @muted">Total Sessions</span>
+      <strong class="font-headline text-headline-md">@Model.Sessions.Count <span class="text-body-md font-normal @muted">(@reviewedCount reviewed)</span></strong>
+    </div>
+  </div>
+  <div class="kpi-card p-gutter-md rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex items-center gap-3.5">
+    <span class="w-11 h-11 rounded-md bg-emerald/15 dark:bg-emerald-dark/15 text-emerald dark:text-emerald-dark flex items-center justify-center">
+      <span class="material-symbols-outlined text-[22px]">bolt</span>
+    </span>
+    <div>
+      <span class="block font-label text-label-sm uppercase @muted">Energy Delivered</span>
+      <strong class="font-headline text-headline-md">@totalKwh.ToString("0.##") <span class="text-body-md font-normal @muted">kWh</span></strong>
+    </div>
+  </div>
+  <div class="kpi-card p-gutter-md rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex items-center gap-3.5">
+    <span class="w-11 h-11 rounded-md bg-amber/15 dark:bg-amber-dark/15 text-amber dark:text-amber-dark flex items-center justify-center">
+      <span class="material-symbols-outlined text-[22px]">payments</span>
+    </span>
+    <div>
+      <span class="block font-label text-label-sm uppercase @muted">Total Paid</span>
+      <strong class="font-headline text-headline-md">@totalPaid.ToString("0.00") <span class="text-body-md font-normal @muted">EGP</span></strong>
+    </div>
+  </div>
+</div>
+
+@if (Model.Sessions.Count == 0)
+{
+  <section class="@card text-center py-gutter-xl @muted">
+    <span class="material-symbols-outlined text-[36px] mx-auto">bolt</span>
+    <p class="font-body text-body-md">No charging sessions yet. Book and start a charge from Reservations.</p>
+  </section>
+}
+
+<div class="flex flex-col gap-gutter-md">
+@foreach (var s in Model.Sessions)
+{
+  <section class="@card">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <strong class="font-headline text-title-lg">@s.Station · Port #@s.PortNumber</strong>
+        <div class="font-mono text-mono-md @muted mt-0.5">
+          @s.Start.ToString("yyyy-MM-dd HH:mm") &rarr; @(s.End?.ToString("HH:mm") ?? "Ongoing")
+          &nbsp;·&nbsp; @(s.Energy?.ToString("0.##") ?? "—") kWh
+          &nbsp;·&nbsp; <strong>@(s.Cost?.ToString("0.00") ?? "—") EGP</strong>
+        </div>
+      </div>
+      @if (s.PayStatus != null)
+      {
+        <span class="inline-flex px-2.5 py-0.5 rounded-full font-label text-label-sm @DbHelper.StatusBadgeClass(s.PayStatus)">@s.PayStatus</span>
+      }
+      else if (s.End == null)
+      {
+        <span class="inline-flex px-2.5 py-0.5 rounded-full font-label text-label-sm @DbHelper.StatusBadgeClass("In Progress")">In Progress</span>
+      }
+    </div>
+
+    @if (s.TransactionId.HasValue && (s.PayStatus == "Pending" || s.PayStatus == "Failed"))
+    {
+      <form method="post" asp-page-handler="Pay" class="flex flex-wrap items-end gap-2.5 pt-1">
+        <input type="hidden" name="transactionId" value="@s.TransactionId" />
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">Payment method</span>
+          <select name="method" class="@inp">
+            @foreach (var m in SessionsReviewsModel.PaymentMethods) { <option selected="@(m == s.Method)">@m</option> }
+          </select>
+        </label>
+        <button type="submit" class="@btn">Pay Now</button>
+      </form>
+    }
+    else if (s.TransactionId.HasValue)
+    {
+      <div class="font-label text-label-sm @muted flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px] text-emerald dark:text-emerald-dark">verified</span>
+        <span>Paid via @s.Method</span>
+      </div>
+    }
+
+    @if (s.ReviewId.HasValue)
+    {
+      <div class="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-1">
+        <div class="flex items-center gap-2">
+          <span class="font-label text-label-lg">Your rating:</span>
+          <span class="inline-flex items-center text-amber dark:text-amber-dark">
+            @for (int i = 1; i <= 5; i++)
+            {
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' @(i <= (s.Rating ?? 0) ? 1 : 0);">star</span>
+            }
+          </span>
+          <span class="font-mono text-label-sm @muted">(@s.Rating / 5)</span>
+        </div>
+        @if (!string.IsNullOrEmpty(s.Comment)) { <p class="font-body text-body-md @muted">@s.Comment</p> }
+      </div>
+    }
+    else if (s.End.HasValue)
+    {
+      <form method="post" asp-page-handler="SubmitReview" class="flex flex-wrap items-end gap-2.5 pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <input type="hidden" name="sessionId" value="@s.SessionId" />
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">Rating</span>
+          <select name="rating" class="@inp">
+            @for (int i = 5; i >= 1; i--) { <option value="@i">@i Star@(i > 1 ? "s" : "")</option> }
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 flex-1 min-w-[220px]">
+          <span class="font-label text-label-sm">Comment (optional)</span>
+          <input name="comment" maxlength="500" class="@inp" placeholder="Share your experience at this station..." />
+        </label>
+        <button type="submit" class="@btn">Submit Review</button>
+      </form>
+    }
+  </section>
+}
+</div>
