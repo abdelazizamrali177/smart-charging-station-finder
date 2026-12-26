@@ -1,0 +1,186 @@
+@page
+@model SmartChargingApp.Pages.Admin.TicketsAdminsModel
+@{
+    ViewData["Title"] = "Support Tickets & Admin Team";
+    ViewData["Subtitle"] = "Resolve driver support cases and provision new administrator accounts.";
+    var card = "relay-card p-gutter-lg rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex flex-col gap-gutter-md";
+    var inp = "w-full px-3.5 py-2 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant";
+    var btn = "py-2.5 px-4 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-white font-label text-label-lg inline-flex items-center justify-center gap-1.5";
+    var muted = "text-light-on-surface-variant dark:text-dark-on-surface-variant";
+}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+  <div class="kpi-card p-gutter-md rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+    <span class="font-label text-label-sm uppercase @muted">Open Tickets</span>
+    <strong class="block font-headline text-headline-lg text-amber dark:text-amber-dark mt-1">@Model.OpenTicketsCount</strong>
+  </div>
+  <div class="kpi-card p-gutter-md rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+    <span class="font-label text-label-sm uppercase @muted">In Progress</span>
+    <strong class="block font-headline text-headline-lg text-light-primary dark:text-dark-primary mt-1">@Model.InProgressTicketsCount</strong>
+  </div>
+  <div class="kpi-card p-gutter-md rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+    <span class="font-label text-label-sm uppercase @muted">Resolved</span>
+    <strong class="block font-headline text-headline-lg text-emerald dark:text-emerald-dark mt-1">@Model.ResolvedTicketsCount</strong>
+  </div>
+  <div class="kpi-card p-gutter-md rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+    <span class="font-label text-label-sm uppercase @muted">System Admins</span>
+    <strong class="block font-headline text-headline-lg mt-1">@Model.Admins.Count</strong>
+  </div>
+</div>
+
+<section class="@card">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-[22px] text-light-primary dark:text-dark-primary">support_agent</span>
+      <h2 class="font-headline text-headline-md">Support Ticket Queue (@Model.Tickets.Count)</h2>
+    </div>
+    <div class="inline-flex p-1 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+      @foreach (var tab in new[] { "All", "Open", "In Progress", "Resolved" })
+      {
+        var active = Model.TicketFilter == tab;
+        <a asp-page="/Admin/TicketsAdmins" asp-route-TicketFilter="@tab"
+           class="px-3 py-1.5 rounded-sm font-label text-label-sm no-underline @(active ? "bg-light-primary-container dark:bg-dark-primary-container text-white" : muted)">@tab</a>
+      }
+    </div>
+  </div>
+
+  @if (Model.Tickets.Count == 0)
+  {
+    <p class="font-body text-body-md @muted">No support tickets match the selected status.</p>
+  }
+  else
+  {
+    <div class="flex flex-col gap-3">
+      @foreach (var t in Model.Tickets)
+      {
+        <article class="p-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/40 dark:bg-dark-surface-container/40 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <strong class="font-headline text-title-md">#@t.TicketId · @t.Subject</strong>
+              <span class="ml-2 text-xs @muted">by <strong>@t.DriverName</strong> · @(t.CreatedDate?.ToString("yyyy-MM-dd HH:mm") ?? "—")</span>
+            </div>
+            <span class="inline-flex px-2.5 py-0.5 rounded-full font-label text-label-sm @DbHelper.StatusBadgeClass(t.Status)">@t.Status</span>
+          </div>
+          <p class="font-body text-body-md @muted">@t.Description</p>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-3 text-xs @muted">
+              @if (!string.IsNullOrEmpty(t.RelatedEntity))
+              {
+                <span class="inline-flex items-center gap-1 text-light-primary dark:text-dark-primary font-medium">
+                  <span class="material-symbols-outlined text-[15px]">link</span>@t.RelatedEntity
+                </span>
+              }
+              <span>Handler: <strong>@(t.AdminName != null ? $"{t.AdminName} ({t.AdminRole})" : "Unassigned")</strong></span>
+              @if (t.SolveDate.HasValue)
+              {
+                <span class="font-mono text-emerald dark:text-emerald-dark">Resolved @t.SolveDate.Value.ToString("yyyy-MM-dd HH:mm")</span>
+              }
+            </div>
+            @if (t.Status != "Resolved")
+            {
+              <div class="flex flex-wrap gap-2">
+                @if (t.Status == "Open")
+                {
+                  <form method="post" asp-page-handler="AssignTicket">
+                    <input type="hidden" name="ticketId" value="@t.TicketId" />
+                    <button type="submit" class="py-1.5 px-3 rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container">Take Ticket</button>
+                  </form>
+                }
+                <form method="post" asp-page-handler="ResolveTicket">
+                  <input type="hidden" name="ticketId" value="@t.TicketId" />
+                  <button type="submit" class="py-1.5 px-3.5 rounded-md bg-emerald dark:bg-emerald-dark text-white dark:text-on-emerald-dark font-label text-label-sm">Mark Resolved</button>
+                </form>
+              </div>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+  <section class="lg:col-span-6 @card">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-[22px] text-indigo-400">shield_person</span>
+      <h2 class="font-headline text-headline-md">Administrator Workload</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left font-body text-body-md">
+        <thead>
+          <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm uppercase @muted">
+            <th class="py-2 pr-3">Admin</th>
+            <th class="py-2 pr-3">Role</th>
+            <th class="py-2 pr-3">Assigned</th>
+            <th class="py-2">Resolved</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var a in Model.Admins)
+          {
+            <tr class="border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+              <td class="py-2.5 pr-3">
+                <strong class="block">@a.FullName</strong>
+                <span class="font-mono text-xs @muted">@a.Email</span>
+              </td>
+              <td class="py-2.5 pr-3">@a.AdminRole</td>
+              <td class="py-2.5 pr-3 font-mono">@a.AssignedTickets</td>
+              <td class="py-2.5 font-mono text-emerald dark:text-emerald-dark font-semibold">@a.ResolvedTickets</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="lg:col-span-6 @card">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-[22px] text-emerald dark:text-emerald-dark">person_add</span>
+      <h2 class="font-headline text-headline-md">Create New Admin Account</h2>
+    </div>
+    <form method="post" asp-page-handler="CreateAdmin" class="flex flex-col gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">First Name *</span>
+          <input name="firstName" required maxlength="50" class="@inp" placeholder="Youssef" />
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">Middle Name</span>
+          <input name="secondName" maxlength="50" class="@inp" placeholder="Optional" />
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">Last Name *</span>
+          <input name="lastName" required maxlength="50" class="@inp" placeholder="Sami" />
+        </label>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">Email *</span>
+          <input name="email" type="email" required maxlength="100" class="@inp" placeholder="ops.admin@example.com" />
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">Phone (11 digits) *</span>
+          <input name="phoneNumber" type="tel" required pattern="[0-9]{11}" class="@inp font-mono" placeholder="01212345678" />
+        </label>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">Admin Role Title *</span>
+          <select name="adminRole" class="@inp">
+            <option value="Operations Admin">Operations Admin</option>
+            <option value="Station Approver">Station Approver</option>
+            <option value="Support Admin">Support Admin</option>
+            <option value="Super Admin">Super Admin</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">Temporary Password (8+ chars) *</span>
+          <input name="password" type="password" required minlength="8" class="@inp" placeholder="Min. 8 characters" />
+        </label>
+      </div>
+      <button type="submit" class="@btn mt-1">
+        <span class="material-symbols-outlined text-[18px]">verified_user</span>
+        <span>Create Administrator</span>
+      </button>
+    </form>
+  </section>
+</div>
