@@ -1,0 +1,169 @@
+@page
+@model SmartChargingApp.Pages.Manager.RevenueReportModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Station Revenue & Energy Report";
+    ViewData["Subtitle"] = "Detailed operational analytics across sessions, energy delivered, revenue, and port utilization.";
+    var card = "relay-card p-gutter-lg rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex flex-col gap-gutter-md";
+    var inp = "w-full px-3.5 py-2 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant";
+    var muted = "text-light-on-surface-variant dark:text-dark-on-surface-variant";
+}
+@section PageActions {
+  <button type="button" onclick="window.print()" class="no-print py-2 px-4 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-label text-label-lg inline-flex items-center gap-1.5">
+    <span class="material-symbols-outlined text-[18px]">print</span>
+    <span>Print Report</span>
+  </button>
+}
+
+<section class="@card no-print">
+  <form method="get" class="grid grid-cols-1 sm:grid-cols-4 gap-gutter-md items-end">
+    <label class="flex flex-col gap-1">
+      <span class="font-label text-label-lg">Station Filter</span>
+      <select name="StationId" class="@inp">
+        <option value="">All Managed Stations</option>
+        @foreach (var s in Model.Stations) { <option value="@s.Id" selected="@(Model.StationId == s.Id)">@s.Name</option> }
+      </select>
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="font-label text-label-lg">From Date</span>
+      <input type="date" name="FromDate" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" class="@inp font-mono" />
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="font-label text-label-lg">To Date</span>
+      <input type="date" name="ToDate" value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" class="@inp font-mono" />
+    </label>
+    <div class="flex gap-2">
+      <button type="submit" class="flex-1 py-2 px-4 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-white font-label text-label-lg">Apply</button>
+      <a asp-page="/Manager/RevenueReport" class="py-2 px-4 rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg no-underline">Reset</a>
+    </div>
+  </form>
+</section>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+  <div class="kpi-card p-gutter-md rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+    <span class="font-label text-label-sm uppercase @muted">Total Revenue</span>
+    <strong class="block font-headline text-headline-lg text-emerald dark:text-emerald-dark mt-1">@Model.GrandTotalRevenue.ToString("N2") <span class="text-body-md font-normal @muted">EGP</span></strong>
+  </div>
+  <div class="kpi-card p-gutter-md rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+    <span class="font-label text-label-sm uppercase @muted">Energy Delivered</span>
+    <strong class="block font-headline text-headline-lg mt-1">@Model.GrandTotalKwh.ToString("N2") <span class="text-body-md font-normal @muted">kWh</span></strong>
+  </div>
+  <div class="kpi-card p-gutter-md rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+    <span class="font-label text-label-sm uppercase @muted">Total Sessions</span>
+    <strong class="block font-headline text-headline-lg mt-1">@Model.GrandTotalSessions</strong>
+  </div>
+  <div class="kpi-card p-gutter-md rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+    <span class="font-label text-label-sm uppercase @muted">Average Rating</span>
+    <strong class="block font-headline text-headline-lg text-amber dark:text-amber-dark mt-1">@(Model.OverallAvgRating.HasValue ? $"{Model.OverallAvgRating.Value:0.0} / 5" : "—")</strong>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+  <section class="lg:col-span-7 @card">
+    <h2 class="font-headline text-headline-md">Station Performance Breakdown</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left font-body text-body-md">
+        <thead>
+          <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm uppercase @muted">
+            <th class="py-2.5 pr-3">Station</th>
+            <th class="py-2.5 pr-3">Sessions</th>
+            <th class="py-2.5 pr-3">Energy (kWh)</th>
+            <th class="py-2.5 pr-3">Revenue (EGP)</th>
+            <th class="py-2.5">Avg Rating</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var s in Model.StationStats)
+          {
+            <tr class="border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+              <td class="py-3 pr-3"><strong class="block">@s.StationName</strong><span class="text-xs @muted">@s.Location</span></td>
+              <td class="py-3 pr-3 font-mono">@s.TotalSessions</td>
+              <td class="py-3 pr-3 font-mono">@s.TotalKwh.ToString("N2")</td>
+              <td class="py-3 pr-3 font-mono font-semibold text-emerald dark:text-emerald-dark">@s.TotalRevenue.ToString("N2")</td>
+              <td class="py-3 font-mono">@(s.AvgRating.HasValue ? $"{s.AvgRating.Value:0.0} ★" : "—")</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="lg:col-span-5 @card">
+    <h2 class="font-headline text-headline-md">Revenue vs. Energy Chart</h2>
+    <div class="relative h-[280px]">
+      <canvas id="managerRevChart"></canvas>
+    </div>
+  </section>
+</div>
+
+<section class="@card">
+  <h2 class="font-headline text-headline-md">Port Utilization Ranking</h2>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left font-body text-body-md">
+      <thead>
+        <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm uppercase @muted">
+          <th class="py-2.5 pr-3">Station</th>
+          <th class="py-2.5 pr-3">Port</th>
+          <th class="py-2.5 pr-3">Connector</th>
+          <th class="py-2.5 pr-3">Status</th>
+          <th class="py-2.5 pr-3">Sessions</th>
+          <th class="py-2.5 pr-3">Energy (kWh)</th>
+          <th class="py-2.5">Revenue (EGP)</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var p in Model.PortStats)
+        {
+          <tr class="border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+            <td class="py-2.5 pr-3 font-medium">@p.StationName</td>
+            <td class="py-2.5 pr-3 font-mono">#@p.PortNumber</td>
+            <td class="py-2.5 pr-3">@p.ConnectorType</td>
+            <td class="py-2.5 pr-3"><span class="inline-flex px-2.5 py-0.5 rounded-full font-label text-label-sm @DbHelper.StatusBadgeClass(p.Status)">@p.Status</span></td>
+            <td class="py-2.5 pr-3 font-mono font-semibold">@p.SessionCount</td>
+            <td class="py-2.5 pr-3 font-mono">@p.TotalKwh.ToString("N2")</td>
+            <td class="py-2.5 font-mono text-emerald dark:text-emerald-dark">@p.TotalRevenue.ToString("N2")</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+@section Scripts {
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    (function () {
+      var stats = @Html.Raw(JsonSerializer.Serialize(Model.StationStats));
+      var chartInstance = null;
+      function renderChart() {
+        var ctx = document.getElementById('managerRevChart');
+        if (!ctx || typeof Chart === 'undefined') return;
+        var dark = document.documentElement.classList.contains('dark');
+        var tickColor = dark ? '#9EA7C2' : '#4E556B';
+        var gridColor = dark ? 'rgba(255,255,255,0.08)' : 'rgba(22,25,37,0.08)';
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: stats.map(function (s) { return s.StationName; }),
+            datasets: [
+              { label: 'Revenue (EGP)', data: stats.map(function (s) { return s.TotalRevenue; }), backgroundColor: '#3ECF8E', borderRadius: 6 },
+              { label: 'Energy (kWh)', data: stats.map(function (s) { return s.TotalKwh; }), backgroundColor: '#3E6AE1', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tickColor } } },
+            scales: {
+              x: { ticks: { color: tickColor }, grid: { display: false } },
+              y: { ticks: { color: tickColor }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+      renderChart();
+      window.relayRefreshCharts = renderChart;
+    })();
+  </script>
+}
