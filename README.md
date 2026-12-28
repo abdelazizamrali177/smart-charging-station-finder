@@ -1,9 +1,9 @@
 # ⚡ Smart Charging Station Finder (`SmartChargingApp`)
 
 A full-stack web application for discovering EV charging stations, managing bay reservations and live charging sessions, and administering charging network operations. Built with **ASP.NET Core Razor Pages (.NET 8)**, **C#**, and a live **SQL Server** relational database (`SmartChargingDB`) 
-![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)
-![C#](https://img.shields.io/badge/C%23-ASP.NET%20Core%20Razor%20Pages-239120?logo=csharp&logoColor=white)
-![SQL Server](https://img.shields.io/badge/Database-SQL%20Server%20LocalDB-CC2927?logo=microsoftsqlserver&logoColor=white)
+![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=purple)
+![C#](https://img.shields.io/badge/C%23-ASP.NET%20Core%20Razor%20Pages-239120?logo=csharp&logoColor=purple)
+![SQL Server](https://img.shields.io/badge/Database-SQL%20Server%20LocalDB-CC2927?logo=microsoftsqlserver&logoColor=blue)
 
 ---
 
