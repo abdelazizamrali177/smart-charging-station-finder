@@ -20,7 +20,7 @@ WHERE User_ID = 12;
 
 -- Change Password
 UPDATE Users
-SET Password = 'Driver@123'
+SET Password = 'Driver@1235'
 WHERE User_ID = 12;
 
 
